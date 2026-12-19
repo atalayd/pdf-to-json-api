@@ -1,0 +1,41 @@
+# Only install package versions that have been public for at least a day.
+# Most malicious npm releases are found and pulled within hours.
+minimumReleaseAge: 1440
+
+packages:
+  - apps/*
+  - lib/*
+
+catalog:
+  '@tailwindcss/vite': ^4.1.14
+  '@tanstack/react-query': ^5.90.21
+  '@types/node': ^25.3.3
+  '@types/react': ^19.2.0
+  '@types/react-dom': ^19.2.0
+  '@vitejs/plugin-react': ^5.0.4
+  class-variance-authority: ^0.7.1
+  clsx: ^2.1.1
+  drizzle-orm: ^0.45.2
+  framer-motion: ^12.23.24
+  lucide-react: ^0.545.0
+  react: ^19.2.3
+  react-dom: ^19.2.3
+  tailwind-merge: ^3.3.1
+  tailwindcss: ^4.1.14
+  tsx: ^4.21.0
+  vite: ^7.3.2
+  wouter: ^3.3.5
+  zod: ^4.6.6
+
+autoInstallPeers: false
+
+onlyBuiltDependencies:
+  - esbuild
+
+# Its postinstall only prints Clerk's telemetry notice. Nothing here needs it.
+ignoredBuiltDependencies:
+  - "@clerk/shared"
+
+overrides:
+  # drizzle-kit pulls in an old, vulnerable esbuild loader; tsx replaces it.
+  "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"

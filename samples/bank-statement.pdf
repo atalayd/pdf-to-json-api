@@ -1,0 +1,93 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3312 >>
+stream
+0.93 0.96 0.97 rg 0 742 612 50 re f
+BT /F2 15 Tf 0.05 0.45 0.55 rg 48.00 762 Td (First Example Bank) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 441.14 762 Td (ACCOUNT STATEMENT) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 48.00 722 Td (SAMPLE DOCUMENT. Every name, number and address on this page is made up.) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 690 Td (Account holder) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 160.00 690 Td (Jordan Sample) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 674 Td (Account) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 160.00 674 Td (Checking, ending 0042) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 658 Td (Statement period) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 160.00 658 Td (01/03/2026 to 31/03/2026) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 642 Td (Currency) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 160.00 642 Td (USD) Tj ET
+0.93 0.96 0.97 rg 360 640 204 62 re f
+BT /F1 9 Tf 0.42 0.45 0.5 rg 372.00 684 Td (Opening balance) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 513.08 684 Td (2,450.00) Tj ET
+BT /F1 9 Tf 0.42 0.45 0.5 rg 372.00 666 Td (Closing balance) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 513.08 666 Td (3,703.40) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 372.00 648 Td (Page 1 of 1) Tj ET
+0.93 0.96 0.97 rg 48 594 516 22 re f
+BT /F2 9 Tf 0.12 0.14 0.18 rg 56.00 600 Td (Date) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 130.00 600 Td (Description) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 439.98 600 Td (Amount) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 520.97 600 Td (Balance) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 572 Td (03 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 572 Td (Payroll deposit) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 425.24 572 Td (+3,200.00) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 572 Td (5,650.00) Tj ET
+0.82 G 0.6 w 48 564 m 564 564 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 550 Td (05 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 550 Td (Rent, 48 Demo Avenue) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 427.75 550 Td (-1,450.00) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 550 Td (4,200.00) Tj ET
+0.82 G 0.6 w 48 542 m 564 542 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 528 Td (14 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 528 Td (Grocery store) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 441.65 528 Td (-86.35) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 528 Td (4,113.65) Tj ET
+0.82 G 0.6 w 48 520 m 564 520 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 506 Td (21 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 506 Td (Electric utility) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 436.09 506 Td (-112.90) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 506 Td (4,000.75) Tj ET
+0.82 G 0.6 w 48 498 m 564 498 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 484 Td (28 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 484 Td (Transfer to savings) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 436.09 484 Td (-300.00) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 484 Td (3,700.75) Tj ET
+0.82 G 0.6 w 48 476 m 564 476 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 462 Td (31 Mar) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 130.00 462 Td (Interest paid) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 444.70 462 Td (+2.65) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 517.08 462 Td (3,703.40) Tj ET
+0.82 G 0.6 w 48 454 m 564 454 l S
+BT /F1 8 Tf 0.42 0.45 0.5 rg 48.00 120 Td (Questions about this statement? This bank does not exist, so there is no one to call.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Bank statement page \(sample\)) /Creator (pdf-to-json-api sample generator) /Keywords (pdf-to-json-sample:bank-statement) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+0000003814 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+3965
+%%EOF

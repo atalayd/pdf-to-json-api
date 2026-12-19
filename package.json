@@ -1,0 +1,22 @@
+{
+  "name": "pdf-to-json-api",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "pnpm -r --filter @workspace/web --filter @workspace/api-server run build && pnpm --filter @workspace/api-server run start",
+    "dev": "pnpm -r --parallel --filter @workspace/web --filter @workspace/api-server run dev",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "test": "pnpm -r --if-present run test",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./apps/**\" --if-present run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2",
+    "prettier": "^3.8.1"
+  }
+}

@@ -1,0 +1,83 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 2697 >>
+stream
+0.93 0.96 0.97 rg 0 742 612 50 re f
+BT /F2 15 Tf 0.05 0.45 0.55 rg 48.00 762 Td (Example Brokerage) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 435.35 762 Td (TRADE CONFIRMATION) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 48.00 722 Td (SAMPLE DOCUMENT. Every name, number and address on this page is made up.) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 690 Td (We confirm the following trade for account SAMPLE-ACCT-01.) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 654 Td (Trade ID) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 140.00 654 Td (TC-2026-000917) Tj ET
+0.82 G 0.6 w 48 646 m 352 646 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 632 Td (Trade date) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 632 Td (2026-04-14) Tj ET
+0.82 G 0.6 w 48 624 m 352 624 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 610 Td (Settlement) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 610 Td (T+1 \(regular way\)) Tj ET
+0.82 G 0.6 w 48 602 m 352 602 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 588 Td (You) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 140.00 588 Td (Bought) Tj ET
+0.82 G 0.6 w 48 580 m 352 580 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 566 Td (Security) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 566 Td (Example Industries Inc. common stock) Tj ET
+0.82 G 0.6 w 48 558 m 352 558 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 544 Td (ISIN) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 544 Td (ZZ0000000017) Tj ET
+0.82 G 0.6 w 48 536 m 352 536 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 522 Td (Quantity) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 522 Td (1,500) Tj ET
+0.82 G 0.6 w 48 514 m 352 514 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 500 Td (Price) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 500 Td (USD 42.1700) Tj ET
+0.82 G 0.6 w 48 492 m 352 492 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 478 Td (Counterparty) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 140.00 478 Td (Sample Clearing Desk) Tj ET
+0.82 G 0.6 w 48 470 m 352 470 l S
+0.93 0.96 0.97 rg 372 520 192 134 re f
+BT /F2 8 Tf 0.42 0.45 0.5 rg 384.00 636 Td (AMOUNTS \(USD\)) Tj ET
+BT /F1 9 Tf 0.42 0.45 0.5 rg 384.00 614 Td (Gross amount) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 507.52 614 Td (63,255.00) Tj ET
+BT /F1 9 Tf 0.42 0.45 0.5 rg 384.00 594 Td (Commission) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 526.98 594 Td (12.50) Tj ET
+0.6 G 0.6 w 384 582 m 552 582 l S
+BT /F2 9 Tf 0.12 0.14 0.18 rg 384.00 564 Td (Net amount) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 507.52 564 Td (63,267.50) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 384.00 532 Td (Debited from your account) Tj ET
+BT /F1 9 Tf 0.42 0.45 0.5 rg 48.00 420 Td (Settlement follows the market convention shown above.) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 48.00 120 Td (This confirmation is a made-up sample for software testing. No trade took place.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Trade confirmation \(sample\)) /Creator (pdf-to-json-api sample generator) /Keywords (pdf-to-json-sample:trade-confirmation) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+0000003199 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+3353
+%%EOF

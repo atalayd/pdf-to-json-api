@@ -1,0 +1,91 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3263 >>
+stream
+0.93 0.96 0.97 rg 0 742 612 50 re f
+BT /F2 15 Tf 0.05 0.45 0.55 rg 48.00 762 Td (Lumen & Ledger Paper Co.) Tj ET
+BT /F2 13 Tf 0.12 0.14 0.18 rg 513.40 762 Td (INVOICE) Tj ET
+BT /F1 8 Tf 0.42 0.45 0.5 rg 48.00 722 Td (SAMPLE DOCUMENT. Every name, number and address on this page is made up.) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 48.00 690 Td (Lumen & Ledger Paper Co.) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 48.00 676 Td (12 Sample Street, Springfield) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 48.00 662 Td (billing@paper-co.example  |  +1 555 0100) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 648 Td (Tax ID 00-0000000) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 360.00 690 Td (Invoice no.) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 496.18 690 Td (INV-2026-0042) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 360.00 676 Td (Issued) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 512.86 676 Td (2026-03-02) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 360.00 662 Td (Due) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 512.86 662 Td (2026-04-01) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 360.00 648 Td (Currency) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 542.89 648 Td (USD) Tj ET
+BT /F2 8 Tf 0.42 0.45 0.5 rg 48.00 612 Td (BILL TO) Tj ET
+BT /F2 10 Tf 0.12 0.14 0.18 rg 48.00 598 Td (Harbor Example Studio) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 48.00 584 Td (48 Demo Avenue, Riverton) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 48.00 570 Td (accounts@harbor.example) Tj ET
+0.93 0.96 0.97 rg 48 524 516 22 re f
+BT /F2 9 Tf 0.12 0.14 0.18 rg 56.00 530 Td (Description) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 300.00 530 Td (SKU) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 384.99 530 Td (Qty) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 430.97 530 Td (Unit price) Tj ET
+BT /F2 9 Tf 0.12 0.14 0.18 rg 525.98 530 Td (Amount) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 502 Td (A4 copy paper, 80gsm, box of 5 reams) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 300.00 502 Td (PAP-A4-80) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 388.88 502 Td (10) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 454.98 502 Td (32.50) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 525.42 502 Td (325.00) Tj ET
+0.82 G 0.6 w 48 494 m 564 494 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 480 Td (Recycled C5 envelopes, pack of 500) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 300.00 480 Td (ENV-C5-500) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 394.44 480 Td (4) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 454.98 480 Td (41.25) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 525.42 480 Td (165.00) Tj ET
+0.82 G 0.6 w 48 472 m 564 472 l S
+BT /F1 10 Tf 0.12 0.14 0.18 rg 56.00 458 Td (Same-day delivery) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 300.00 458 Td () Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 394.44 458 Td (1) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 454.98 458 Td (25.00) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 530.98 458 Td (25.00) Tj ET
+0.82 G 0.6 w 48 450 m 564 450 l S
+BT /F1 10 Tf 0.42 0.45 0.5 rg 380.00 420 Td (Subtotal) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 525.42 420 Td (515.00) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 380.00 404 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 0.12 0.14 0.18 rg 530.98 404 Td (41.20) Tj ET
+0.6 G 0.6 w 380 394 m 564 394 l S
+BT /F2 10 Tf 0.12 0.14 0.18 rg 380.00 378 Td (Total due \(USD\)) Tj ET
+BT /F2 12 Tf 0.12 0.14 0.18 rg 519.30 378 Td (556.20) Tj ET
+BT /F1 10 Tf 0.42 0.45 0.5 rg 48.00 120 Td (Payment due within 30 days.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Supplier invoice \(sample\)) /Creator (pdf-to-json-api sample generator) /Keywords (pdf-to-json-sample:invoice) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+0000003765 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+3906
+%%EOF

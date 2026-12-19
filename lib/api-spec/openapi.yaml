@@ -1,0 +1,1980 @@
+openapi: 3.1.0
+info:
+  title: PDF to JSON API
+  version: 1.0.0
+  description: PDF to JSON API. Send a PDF and a JSON Schema, get back JSON that has been checked against the schema.
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: keys
+  - name: usage
+  - name: extractions
+  - name: playground
+  - name: billing
+  - name: notifications
+  - name: public
+  - name: schemas
+  - name: demo
+  - name: reviews
+  - name: webhooks
+  - name: admin
+  - name: promo
+  - name: meta
+security: []
+paths:
+  /config:
+    get:
+      operationId: getRuntimeConfig
+      tags: [meta]
+      summary: Which optional services are switched on (no auth)
+      responses:
+        "200":
+          description: Runtime modes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeConfig"
+
+  /samples:
+    get:
+      operationId: listSamples
+      tags: [meta]
+      summary: The three made-up sample documents that ship with the repo (no auth)
+      responses:
+        "200":
+          description: Sample documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sample"
+
+  /samples/{id}/pdf:
+    get:
+      operationId: getSamplePdf
+      tags: [meta]
+      summary: Download one sample PDF (no auth)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Unknown sample
+
+  /v1/extract:
+    post:
+      operationId: publicExtract
+      tags: [public]
+      summary: Extract structured JSON from a PDF (public, Bearer-authenticated)
+      description: |
+        Public REST endpoint. Authenticate with `Authorization: Bearer sk_test_...`
+        using a key minted from /keys. Send the PDF either as a multipart upload
+        (field `file`) or as a JSON body with a base64-encoded `fileBase64`.
+        Each key has a configurable per-minute rate limit (default 60 req/min,
+        burst 10) and an optional monthly extraction cap. Files are limited to
+        10 MB. Returns 402 if the user is out of credits, 429 when either the
+        per-minute rate limit or the monthly cap has been exceeded (with a
+        `Retry-After` header).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file (≤10 MB)
+                documentType:
+                  type: string
+                schema:
+                  type: string
+                  description: Optional JSON-string schema the extractor must conform to
+              required: [file]
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename: { type: string }
+                fileBase64: { type: string }
+                documentType: { type: string }
+                schemaJson:
+                  type: object
+                  additionalProperties: true
+              required: [filename, fileBase64]
+      responses:
+        "200":
+          description: Extraction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicExtractResponse"
+        "401":
+          description: Missing or invalid Bearer token
+        "402":
+          description: Insufficient credits
+        "413":
+          description: File too large
+        "415":
+          description: Unsupported media type (PDF required)
+        "429":
+          description: Per-key rate limit exceeded
+
+  /schemas:
+    get:
+      operationId: listSchemas
+      tags: [schemas]
+      summary: List the pre-built JSON Schemas (no auth)
+      description: |
+        Returns the catalog of pre-built JSON Schemas that ship
+        (invoice, lease, receipt, bank-statement, trade-confirmation). Use the `name` field as the
+        path parameter for `GET /schemas/{name}` to fetch the full schema.
+      responses:
+        "200":
+          description: Schema catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SchemaSummary"
+
+  /schemas/{name}:
+    get:
+      operationId: getSchema
+      tags: [schemas]
+      summary: Get one of the pre-built JSON Schemas
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [invoice, lease, receipt, bank-statement, trade-confirmation]
+      responses:
+        "200":
+          description: Schema entry (metadata + draft-2020-12 schema body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaEntry"
+        "404":
+          description: Unknown schema name
+
+  /demo/extract:
+    post:
+      operationId: demoExtract
+      tags: [demo]
+      summary: Public no-auth demo extraction (IP rate-limited)
+      description: |
+        Anonymous PDF→JSON extraction for the landing-page demo. Forces the
+        canonical invoice schema so this endpoint cannot be used to grind
+        free arbitrary extractions. Rate-limited to 3 requests / hour per
+        client IP. Files capped at 2 MB. The result is cached server-side
+        for 24 hours and can be retrieved via `GET /demo/result/{id}`,
+        powering the "Share this result" deep link.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file (≤ 2 MB)
+              required: [file]
+      responses:
+        "200":
+          description: Demo extraction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoExtractResponse"
+        "413":
+          description: File too large (demo cap is 2 MB)
+        "415":
+          description: Unsupported media type (PDF required)
+        "429":
+          description: Per-IP demo limit exceeded
+
+  /demo/result/{id}:
+    get:
+      operationId: getDemoResult
+      tags: [demo]
+      summary: Fetch a cached demo extraction (24h TTL)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cached demo result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStoredResult"
+        "404":
+          description: Demo result not found or expired
+
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /openapi.yaml:
+    get:
+      operationId: getOpenApiSpec
+      tags: [health]
+      summary: Download the OpenAPI 3.1 specification (YAML)
+      responses:
+        "200":
+          description: OpenAPI YAML document
+          content:
+            application/yaml:
+              schema:
+                type: string
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [keys]
+      summary: Get the current authenticated user profile
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+
+  /me/auto-topup:
+    put:
+      operationId: updateAutoTopup
+      tags: [billing]
+      summary: Update low-credit threshold and auto-topup settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutoTopupSettingsBody"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+
+  /keys:
+    get:
+      operationId: listApiKeys
+      tags: [keys]
+      summary: List API keys for the current user
+      responses:
+        "200":
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKey"
+    post:
+      operationId: createApiKey
+      tags: [keys]
+      summary: Create a new API key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                rateLimitPerMin:
+                  type: integer
+                  minimum: 1
+                  maximum: 10000
+                  default: 60
+                  description: Per-minute request limit for this key.
+                monthlyCap:
+                  type: ["integer", "null"]
+                  minimum: 1
+                  description: Optional cap on successful extractions per calendar month (UTC).
+              required: [name]
+      responses:
+        "201":
+          description: Key created (full secret returned once)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedApiKey"
+
+  /keys/{id}:
+    patch:
+      operationId: updateApiKey
+      tags: [keys]
+      summary: Update API key limits
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rateLimitPerMin:
+                  type: integer
+                  minimum: 1
+                  maximum: 10000
+                monthlyCap:
+                  type: ["integer", "null"]
+                  minimum: 1
+                  description: Set to null to remove the cap.
+                reviewRoutingEnabled:
+                  type: boolean
+                  description: |
+                    Opt this key into the human-review queue for schema-failed extractions.
+                reviewPremiumMultiplier:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  description: |
+                    Multiplier applied on reviewer approval. Defaults to 5.
+      responses:
+        "200":
+          description: Updated key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKey"
+    delete:
+      operationId: revokeApiKey
+      tags: [keys]
+      summary: Revoke an API key
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Revoked
+
+  /usage/summary:
+    get:
+      operationId: getUsageSummary
+      tags: [usage]
+      summary: Aggregated usage stats for the current user
+      responses:
+        "200":
+          description: Usage summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageSummary"
+
+  /usage/daily:
+    get:
+      operationId: getDailyUsage
+      tags: [usage]
+      summary: Daily call counts for the last 30 days
+      responses:
+        "200":
+          description: Daily series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyUsagePoint"
+
+  /extractions:
+    get:
+      operationId: listExtractions
+      tags: [extractions]
+      summary: Recent extractions for the current user (filterable, cursor-paginated)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+        - name: cursor
+          in: query
+          description: ISO timestamp returned as `nextCursor` from the previous page.
+          schema: { type: string, format: date-time }
+        - name: search
+          in: query
+          description: Case-insensitive filename / id substring match.
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [success, error, queued] }
+        - name: source
+          in: query
+          schema: { type: string, enum: [api, playground, demo] }
+        - name: documentType
+          in: query
+          schema: { type: string }
+        - name: schemaValid
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Filtered, paginated extractions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractionPage"
+
+  /extractions/{id}:
+    get:
+      operationId: getExtraction
+      tags: [extractions]
+      summary: Get a single extraction's full request/response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Extraction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractionDetail"
+
+  /playground/extract:
+    post:
+      operationId: playgroundExtract
+      tags: [playground]
+      summary: Run an extraction from the dashboard playground (session auth)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename: { type: string }
+                fileBase64:
+                  type: string
+                  description: PDF encoded as base64 (data URL prefix optional)
+                documentType:
+                  type: string
+                  enum: [lease, invoice, receipt, contract, bank_statement, trade_confirmation, auto]
+                  default: auto
+                schemaJson:
+                  type: ["object", "null"]
+                  additionalProperties: true
+              required: [filename, fileBase64]
+      responses:
+        "200":
+          description: Extraction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractionResult"
+
+  /billing/checkout:
+    post:
+      operationId: createBillingCheckout
+      tags: [billing]
+      summary: Start a Stripe Checkout session to add credits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCheckoutBody"
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+
+  /billing/finalize:
+    post:
+      operationId: finalizeBillingCheckout
+      tags: [billing]
+      summary: Verify a Stripe Checkout session and credit the user (idempotent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sessionId: { type: string }
+              required: [sessionId]
+      responses:
+        "200":
+          description: Result of finalization
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  credited: { type: boolean }
+                  creditCents: { type: integer }
+                  alreadyApplied: { type: boolean }
+                required: [credited, creditCents, alreadyApplied]
+
+  /billing/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [billing]
+      summary: Open the Stripe billing portal
+      responses:
+        "200":
+          description: Portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalSession"
+
+  /billing/products:
+    get:
+      operationId: listBillingProducts
+      tags: [billing]
+      summary: List available credit packs
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CreditPack"
+
+  /billing/auto-topup/charge:
+    post:
+      operationId: triggerAutoTopupCharge
+      tags: [billing]
+      summary: Manually trigger an auto-topup charge for the current user
+      description: |
+        Used by the UI's "Test auto-topup now" button. Will only attempt a
+        charge when auto-topup is enabled, the balance is below the threshold,
+        a credit pack is selected, and a saved payment method is on file.
+      responses:
+        "200":
+          description: Result of the attempt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutoTopupResult"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List recent notifications for the current user
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 25
+            maximum: 100
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /reviews/queue:
+    get:
+      operationId: listReviewQueue
+      tags: [reviews]
+      summary: List items in the human-review queue (reviewer-only)
+      description: |
+        Returns extractions that were routed to the HITL queue because their
+        API key has `reviewRoutingEnabled` and the LLM result failed schema
+        validation. Default returns both `pending` and `in_progress` items
+        (newest first). Filter with `?status=pending|in_progress|approved|rejected`.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in_progress, approved, rejected]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+      responses:
+        "200":
+          description: Queue items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReviewQueueItem"
+        "401":
+          description: Not signed in
+        "403":
+          description: Caller is not on the reviewer allowlist
+
+  /reviews/{id}:
+    get:
+      operationId: getReviewItem
+      tags: [reviews]
+      summary: Fetch one queue item with full payload (reviewer-only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full review item with original schema, LLM output, and any corrected payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewItemDetail"
+        "404":
+          description: Not found, or extraction is not in the queue
+
+  /reviews/{id}/claim:
+    post:
+      operationId: claimReviewItem
+      tags: [reviews]
+      summary: Claim an item for review (30-minute lock)
+      description: |
+        Atomically transitions the item to `in_progress` and records the
+        claiming reviewer. Re-claims by the same reviewer are idempotent.
+        Items locked by another reviewer return 409 until the 30-minute
+        lock expires.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Claimed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewItemDetail"
+        "409":
+          description: Locked by another reviewer or in a non-claimable state
+
+  /reviews/{id}/submit:
+    post:
+      operationId: submitReviewDecision
+      tags: [reviews]
+      summary: Approve (with corrected JSON) or reject a queued item
+      description: |
+        On `approve`, the customer is charged the review premium
+        (`costCents * reviewPremiumMultiplier`) and `correctedData` is
+        stored alongside the original LLM payload. On `reject`, no charge
+        is made. Both paths are terminal.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSubmitBody"
+      responses:
+        "200":
+          description: Updated review item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewItemDetail"
+        "400":
+          description: Missing or malformed body
+        "402":
+          description: Customer cannot afford the review premium
+        "422":
+          description: The corrected data still fails the schema check. The body lists the errors.
+        "409":
+          description: Illegal state transition or item locked by another reviewer
+
+  /schemas/saved:
+    get:
+      operationId: listSavedSchemas
+      tags: [schemas]
+      summary: List the current user's saved JSON schemas
+      responses:
+        "200":
+          description: Saved schemas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSchema"
+    post:
+      operationId: createSavedSchema
+      tags: [schemas]
+      summary: Save a new JSON schema for reuse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                description: { type: ["string", "null"], maxLength: 280 }
+                schemaJson:
+                  type: object
+                  additionalProperties: true
+                isFavorite: { type: boolean }
+              required: [name, schemaJson]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSchema"
+
+  /schemas/saved/infer:
+    post:
+      operationId: inferSchemaFromPdf
+      tags: [schemas]
+      summary: Infer a JSON Schema from a sample PDF
+      description: |
+        Runs an AI inference pass over the uploaded PDF and returns a
+        suggested JSON Schema plus a human-readable name. The schema is
+        NOT persisted - pre-fill the editor with it and call
+        `createSavedSchema` after the user reviews.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename: { type: string }
+                fileBase64:
+                  type: string
+                  description: Base64 PDF contents (with or without data URL prefix), ≤10 MB.
+              required: [filename, fileBase64]
+      responses:
+        "200":
+          description: Inferred schema
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferredSchema"
+        "402":
+          description: Insufficient credits
+        "413":
+          description: File too large
+        "502":
+          description: Inference failed
+
+  /schemas/saved/{id}:
+    patch:
+      operationId: updateSavedSchema
+      tags: [schemas]
+      summary: Update a saved schema
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                description: { type: ["string", "null"], maxLength: 280 }
+                schemaJson:
+                  type: object
+                  additionalProperties: true
+                isFavorite: { type: boolean }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSchema"
+    delete:
+      operationId: deleteSavedSchema
+      tags: [schemas]
+      summary: Delete a saved schema
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Marked read
+
+  /webhooks:
+    get:
+      operationId: listWebhooks
+      tags: [webhooks]
+      summary: List the current user's webhook endpoints
+      responses:
+        "200":
+          description: Endpoints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WebhookEndpoint"
+    post:
+      operationId: createWebhook
+      tags: [webhooks]
+      summary: Create a webhook endpoint (signing secret returned once)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: HTTPS URL the API will POST events to.
+                description:
+                  type: ["string", "null"]
+                  maxLength: 200
+                eventTypes:
+                  type: array
+                  minItems: 1
+                  maxItems: 16
+                  items:
+                    type: string
+                    enum: [extraction.completed]
+                  description: Subscribed event types. Defaults to all when omitted.
+              required: [url]
+      responses:
+        "201":
+          description: Endpoint created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedWebhookEndpoint"
+
+  /webhooks/{id}:
+    patch:
+      operationId: updateWebhook
+      tags: [webhooks]
+      summary: Update an endpoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url: { type: string }
+                description: { type: ["string", "null"], maxLength: 200 }
+                enabled: { type: boolean }
+                eventTypes:
+                  type: array
+                  minItems: 1
+                  maxItems: 16
+                  items:
+                    type: string
+                    enum: [extraction.completed]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookEndpoint"
+    delete:
+      operationId: deleteWebhook
+      tags: [webhooks]
+      summary: Delete an endpoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  /webhooks/{id}/test:
+    post:
+      operationId: testWebhook
+      tags: [webhooks]
+      summary: Enqueue a synthetic test event for the endpoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "202":
+          description: Enqueued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enqueued: { type: integer }
+                required: [enqueued]
+
+  /webhooks/{id}/deliveries:
+    get:
+      operationId: listWebhookDeliveries
+      tags: [webhooks]
+      summary: Recent delivery attempts for an endpoint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        "200":
+          description: Deliveries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WebhookDelivery"
+
+  /webhooks/deliveries/{id}/replay:
+    post:
+      operationId: replayWebhookDelivery
+      tags: [webhooks]
+      summary: Send a previous delivery again, starting its retry count from zero
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "202":
+          description: Re-enqueued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  replayed: { type: boolean }
+                required: [replayed]
+
+  /promo/redeem:
+    post:
+      operationId: redeemPromo
+      tags: [promo]
+      summary: Redeem a promo code (credit grant or free-billing period)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string }
+              required: [code]
+      responses:
+        "200":
+          description: Redemption applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoRedemptionResult"
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Confirm the current user is an admin (gates the panel)
+      responses:
+        "200":
+          description: Admin confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isAdmin: { type: boolean }
+                  email: { type: ["string", "null"] }
+                  userId: { type: string }
+                required: [isAdmin, userId]
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: High-level admin stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUserSummary"
+
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+
+  /admin/users/{id}/credits:
+    post:
+      operationId: adjustAdminUserCredits
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deltaCents: { type: integer }
+                reason: { type: ["string", "null"] }
+              required: [deltaCents]
+      responses:
+        "200":
+          description: Updated balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  creditCents: { type: integer }
+                required: [id, creditCents]
+
+  /admin/users/{id}/free-period:
+    post:
+      operationId: setAdminUserFreePeriod
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days: { type: integer, minimum: 0, maximum: 3650 }
+              required: [days]
+      responses:
+        "200":
+          description: Updated free-period end
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  freeUntil: { type: ["string", "null"], format: date-time }
+                required: [id]
+
+  /admin/users/{id}/feature-flags/{name}:
+    put:
+      operationId: setAdminUserFeatureFlag
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: ["boolean", "null"]
+                  description: "true/false to set; null to clear override (use default)."
+              required: [enabled]
+      responses:
+        "200":
+          description: Updated flags map
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  flags:
+                    type: object
+                    additionalProperties: { type: boolean }
+                required: [flags]
+
+  /admin/feature-flags:
+    get:
+      operationId: listAdminFeatureFlags
+      tags: [admin]
+      responses:
+        "200":
+          description: Defined flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeatureFlagDef"
+
+  /admin/promo-codes:
+    get:
+      operationId: listAdminPromoCodes
+      tags: [admin]
+      responses:
+        "200":
+          description: Promo codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromoCode"
+    post:
+      operationId: createAdminPromoCode
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: ["string", "null"], description: "Optional. Auto-generated if omitted." }
+                description: { type: ["string", "null"] }
+                kind: { type: string, enum: [credit, free_days] }
+                value: { type: integer, description: "Cents (credit) or days (free_days)." }
+                maxRedemptions: { type: ["integer", "null"] }
+                expiresAt: { type: ["string", "null"], format: date-time }
+              required: [kind, value]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCode"
+
+  /admin/promo-codes/{code}:
+    patch:
+      operationId: toggleAdminPromoCode
+      tags: [admin]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active: { type: boolean }
+              required: [active]
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCode"
+    delete:
+      operationId: deleteAdminPromoCode
+      tags: [admin]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/audit-log:
+    get:
+      operationId: listAdminAuditLog
+      tags: [admin]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100, maximum: 500 }
+      responses:
+        "200":
+          description: Recent admin actions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAuditEntry"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "sk_test_* or sk_live_*"
+      description: Public API key minted from POST /keys
+  schemas:
+    PublicExtractResponse:
+      type: object
+      properties:
+        id: { type: string }
+        documentType: { type: ["string", "null"] }
+        pages: { type: integer }
+        latencyMs: { type: integer }
+        costCents:
+          type: integer
+          description: |
+            Cents charged for this extraction. Zero when `schemaValid` is `false`
+            (failed validations are not billed).
+        data:
+          type: object
+          additionalProperties: true
+          nullable: true
+        schemaValid:
+          type: ["boolean", "null"]
+          description: |
+            Schema guarantee status:
+            * `true` - `data` validated against the supplied JSON Schema
+              (possibly after one auto-retry).
+            * `false` - auto-retry exhausted; the returned `data` does not
+              fully match your schema. This extraction was NOT billed.
+            * `null` - no JSON Schema was supplied (or only the docs-style
+              shorthand was used), so no validation ran.
+        validationErrors:
+          type: ["array", "null"]
+          items: { type: string }
+          description: |
+            Human-readable list of Ajv validation errors when `schemaValid`
+            is `false`. Limited to 25 entries.
+        retryCount:
+          type: integer
+          description: |
+            Number of LLM auto-retries spent (0 or 1) attempting to satisfy
+            the supplied JSON Schema.
+      required: [id, pages, latencyMs, costCents]
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Me:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        name: { type: ["string", "null"] }
+        creditCents: { type: integer }
+        stripeCustomerId: { type: ["string", "null"] }
+        lowCreditThresholdCents: { type: integer }
+        autoTopupEnabled: { type: boolean }
+        autoTopupPackPriceId: { type: ["string", "null"] }
+        hasPaymentMethod: { type: boolean }
+      required:
+        [
+          id,
+          creditCents,
+          lowCreditThresholdCents,
+          autoTopupEnabled,
+          hasPaymentMethod,
+        ]
+
+    AutoTopupSettingsBody:
+      type: object
+      properties:
+        autoTopupEnabled: { type: boolean }
+        lowCreditThresholdCents:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        autoTopupPackPriceId: { type: ["string", "null"] }
+      required: [autoTopupEnabled, lowCreditThresholdCents]
+
+    AutoTopupResult:
+      type: object
+      properties:
+        attempted: { type: boolean }
+        succeeded: { type: boolean }
+        creditCents: { type: integer }
+        amountCents: { type: integer }
+        reason: { type: ["string", "null"] }
+      required: [attempted, succeeded]
+
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        title: { type: string }
+        message: { type: string }
+        creditCents: { type: ["integer", "null"] }
+        amountCents: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: ["string", "null"], format: date-time }
+      required: [id, kind, title, message, createdAt]
+
+    ApiKey:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        prefix: { type: string }
+        lastFour: { type: string }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: ["string", "null"], format: date-time }
+        revokedAt: { type: ["string", "null"], format: date-time }
+        callCount: { type: integer }
+        rateLimitPerMin: { type: integer }
+        monthlyCap: { type: ["integer", "null"] }
+        monthlyUsage: { type: integer, description: Successful extractions so far this calendar month (UTC). }
+        reviewRoutingEnabled:
+          type: boolean
+          description: |
+            When true, schema-failed extractions on this key are routed to
+            the human-review queue instead of zero-billed back to the
+            caller. Reviewer approval bills `costCents * reviewPremiumMultiplier`.
+        reviewPremiumMultiplier:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: |
+            Multiplier applied to `costCents` when a reviewer approves a
+            queued extraction (default 5×).
+      required:
+        [id, name, prefix, lastFour, createdAt, callCount, rateLimitPerMin, monthlyUsage]
+
+    CreatedApiKey:
+      type: object
+      properties:
+        key: { $ref: "#/components/schemas/ApiKey" }
+        secret:
+          type: string
+          description: The full API key. Only returned at creation.
+      required: [key, secret]
+
+    UsageSummary:
+      type: object
+      properties:
+        totalCalls: { type: integer }
+        callsThisMonth: { type: integer }
+        successRate: { type: number }
+        totalSpendCents: { type: integer }
+        avgLatencyMs: { type: integer }
+        avgPagesPerDoc: { type: number }
+      required: [totalCalls, callsThisMonth, successRate, totalSpendCents, avgLatencyMs, avgPagesPerDoc]
+
+    DailyUsagePoint:
+      type: object
+      properties:
+        date: { type: string }
+        calls: { type: integer }
+        successCalls: { type: integer }
+        errorCalls: { type: integer }
+        spendCents: { type: integer }
+      required: [date, calls, successCalls, errorCalls, spendCents]
+
+    Extraction:
+      type: object
+      properties:
+        id: { type: string }
+        filename: { type: ["string", "null"] }
+        documentType: { type: ["string", "null"] }
+        status: { type: string, enum: [success, error] }
+        latencyMs: { type: integer }
+        pages: { type: integer }
+        costCents: { type: integer }
+        inputTokens: { type: integer }
+        outputTokens: { type: integer }
+        source: { type: string, enum: [api, playground] }
+        createdAt: { type: string, format: date-time }
+        errorMessage: { type: ["string", "null"] }
+        schemaValid: { type: ["boolean", "null"] }
+        retryCount: { type: integer }
+        reviewStatus:
+          type: ["string", "null"]
+          enum: [pending, in_progress, approved, rejected, null]
+          description: HITL queue status (null when this extraction was never queued).
+        reviewedAt: { type: ["string", "null"], format: date-time }
+        reviewPremiumCents: { type: integer, description: Premium charged on reviewer approval (0 otherwise). }
+      required: [id, status, latencyMs, pages, costCents, inputTokens, outputTokens, source, createdAt]
+
+    ExtractionDetail:
+      allOf:
+        - $ref: "#/components/schemas/Extraction"
+        - type: object
+          properties:
+            schemaJson:
+              type: ["object", "null"]
+              additionalProperties: true
+            resultJson:
+              type: ["object", "null"]
+              additionalProperties: true
+            validationErrors:
+              type: ["array", "null"]
+              items: { type: string }
+            correctedData:
+              type: ["object", "null"]
+              additionalProperties: true
+              description: Reviewer-corrected payload (set when reviewStatus = approved).
+            reviewNote:
+              type: ["string", "null"]
+            events:
+              type: array
+              items:
+                $ref: "#/components/schemas/ExtractionEvent"
+          required: []
+
+    ReviewQueueItem:
+      type: object
+      properties:
+        id: { type: string }
+        filename: { type: ["string", "null"] }
+        documentType: { type: ["string", "null"] }
+        pages: { type: integer }
+        costCents: { type: integer }
+        schemaValid: { type: ["boolean", "null"] }
+        validationErrorCount: { type: integer }
+        reviewStatus:
+          type: ["string", "null"]
+          enum: [pending, in_progress, approved, rejected, null]
+        reviewClaimedBy: { type: ["string", "null"] }
+        reviewClaimedByEmail:
+          type: ["string", "null"]
+          description: Email of the reviewer holding the claim, when known.
+        reviewClaimedAt: { type: ["string", "null"], format: date-time }
+        reviewedBy: { type: ["string", "null"] }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+        reviewPremiumCents: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, pages, costCents, validationErrorCount, reviewPremiumCents, createdAt]
+
+    ReviewItemDetail:
+      allOf:
+        - $ref: "#/components/schemas/ReviewQueueItem"
+        - type: object
+          properties:
+            schemaJson:
+              type: ["object", "null"]
+              additionalProperties: true
+            resultJson:
+              type: ["object", "null"]
+              additionalProperties: true
+            correctedData:
+              type: ["object", "null"]
+              additionalProperties: true
+            reviewNote:
+              type: ["string", "null"]
+            validationErrors:
+              type: ["array", "null"]
+              items: { type: string }
+            events:
+              type: array
+              items:
+                $ref: "#/components/schemas/ExtractionEvent"
+
+    ReviewSubmitBody:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [approve, reject]
+        correctedData:
+          type: ["object", "null"]
+          additionalProperties: true
+          description: Required when `action = approve`.
+        note:
+          type: ["string", "null"]
+          description: Optional note for the customer / audit log.
+      required: [action]
+
+    ExtractionResult:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [success, error] }
+        documentType: { type: ["string", "null"] }
+        pages: { type: integer }
+        latencyMs: { type: integer }
+        costCents: { type: integer }
+        result:
+          type: ["object", "null"]
+          additionalProperties: true
+        errorMessage: { type: ["string", "null"] }
+        schemaValid: { type: ["boolean", "null"] }
+        validationErrors:
+          type: ["array", "null"]
+          items: { type: string }
+        retryCount: { type: integer }
+        reviewStatus:
+          type: ["string", "null"]
+          enum: [pending, in_progress, approved, rejected, null]
+          description: "pending when the document failed the schema check twice and went to the review queue."
+        model: { type: string, description: "Model that read the document, or mock in demo mode." }
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExtractAttempt"
+      required: [id, status, pages, latencyMs, costCents]
+
+    ExtractAttempt:
+      type: object
+      properties:
+        attempt: { type: integer }
+        data:
+          type: ["object", "null"]
+          additionalProperties: true
+        schemaValid: { type: ["boolean", "null"] }
+        validationErrors:
+          type: array
+          items: { type: string }
+        latencyMs: { type: integer }
+      required: [attempt, data, schemaValid, validationErrors, latencyMs]
+
+    ExtractionEvent:
+      type: object
+      description: One entry in an extraction's audit trail. Entries are never edited or deleted.
+      properties:
+        id: { type: string }
+        extractionId: { type: string }
+        step:
+          type: string
+          enum: [received, attempt, routed_to_review, completed, failed, review_claimed, review_released, review_approved, review_rejected]
+        actor: { type: string, description: "system for the pipeline, otherwise the reviewer's user id" }
+        actorLabel: { type: ["string", "null"] }
+        detail:
+          type: ["object", "null"]
+          additionalProperties: true
+        createdAt: { type: string, format: date-time }
+      required: [id, extractionId, step, actor, actorLabel, detail, createdAt]
+
+    RuntimeConfig:
+      type: object
+      properties:
+        auth: { type: string, enum: [demo, clerk] }
+        model: { type: string, enum: [mock, openai] }
+        billing: { type: boolean }
+        database: { type: string, enum: [embedded, postgres] }
+      required: [auth, model, billing, database]
+
+    Sample:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        filename: { type: string }
+        documentType: { type: string }
+        schemaName: { type: string }
+        expected: { type: string, enum: [valid, retried, review] }
+        summary: { type: string }
+      required: [id, title, filename, documentType, schemaName, expected, summary]
+
+    CreateCheckoutBody:
+      type: object
+      properties:
+        priceId: { type: string }
+      required: [priceId]
+
+    CheckoutSession:
+      type: object
+      properties:
+        url: { type: string }
+      required: [url]
+
+    PortalSession:
+      type: object
+      properties:
+        url: { type: string }
+      required: [url]
+
+    CreditPack:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        priceId: { type: string }
+        unitAmountCents: { type: integer }
+        currency: { type: string }
+        creditCents: { type: integer }
+      required: [id, name, priceId, unitAmountCents, currency, creditCents]
+
+    SchemaSummary:
+      type: object
+      properties:
+        name: { type: string }
+        title: { type: string }
+        description: { type: string }
+      required: [name, title, description]
+
+    SchemaEntry:
+      type: object
+      properties:
+        name: { type: string }
+        title: { type: string }
+        description: { type: string }
+        schema:
+          type: object
+          additionalProperties: true
+          description: A JSON Schema document (draft 2020-12).
+      required: [name, title, description, schema]
+
+    DemoExtractResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: |
+            Cache id of the form `demo_*`. Pass to `/demo/result/{id}` to
+            view the result publicly (24 hour TTL).
+        documentType: { type: ["string", "null"] }
+        pages: { type: integer }
+        latencyMs: { type: integer }
+        data:
+          type: ["object", "null"]
+          additionalProperties: true
+        schemaName: { type: string }
+        schemaValid: { type: ["boolean", "null"] }
+        validationErrors:
+          type: ["array", "null"]
+          items: { type: string }
+      required: [id, pages, latencyMs, schemaName]
+
+    ExtractionPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Extraction"
+        nextCursor:
+          type: ["string", "null"]
+          format: date-time
+      required: [items, nextCursor]
+
+    SavedSchema:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        schemaJson:
+          type: object
+          additionalProperties: true
+        isFavorite: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, schemaJson, isFavorite, createdAt, updatedAt]
+
+    InferredSchema:
+      type: object
+      properties:
+        schemaJson:
+          type: object
+          additionalProperties: true
+        suggestedName: { type: string }
+        costCents: { type: integer }
+        latencyMs: { type: integer }
+      required: [schemaJson, suggestedName, costCents, latencyMs]
+
+    WebhookEndpoint:
+      type: object
+      properties:
+        id: { type: string }
+        url: { type: string }
+        description: { type: ["string", "null"] }
+        enabled: { type: boolean }
+        eventTypes:
+          type: array
+          items: { type: string }
+        consecutiveFailures: { type: integer }
+        lastDeliveredAt: { type: ["string", "null"], format: date-time }
+        lastErrorAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, url, enabled, eventTypes, consecutiveFailures, createdAt]
+
+    CreatedWebhookEndpoint:
+      allOf:
+        - $ref: "#/components/schemas/WebhookEndpoint"
+        - type: object
+          properties:
+            secret:
+              type: string
+              description: HMAC signing secret. Only returned at creation time.
+          required: [secret]
+
+    WebhookDelivery:
+      type: object
+      properties:
+        id: { type: string }
+        endpointId: { type: string }
+        eventId: { type: string }
+        eventType: { type: string }
+        status:
+          type: string
+          enum: [pending, in_flight, success, failed, dead]
+        attempt: { type: integer }
+        nextAttemptAt: { type: string, format: date-time }
+        lastResponseCode: { type: ["integer", "null"] }
+        lastResponseBody: { type: ["string", "null"] }
+        lastError: { type: ["string", "null"] }
+        deliveredAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required:
+        [id, endpointId, eventId, eventType, status, attempt, nextAttemptAt, createdAt]
+
+    AdminStats:
+      type: object
+      properties:
+        users: { type: integer }
+        extractions: { type: integer }
+        apiKeys: { type: integer }
+        totalSpendCents: { type: integer }
+        usersOnFreePeriod: { type: integer }
+        activePromoCodes: { type: integer }
+      required: [users, extractions, apiKeys, totalSpendCents, usersOnFreePeriod, activePromoCodes]
+
+    AdminUserSummary:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        name: { type: ["string", "null"] }
+        creditCents: { type: integer }
+        freeUntil: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        extractionCount: { type: integer }
+        apiKeyCount: { type: integer }
+      required: [id, creditCents, createdAt, extractionCount, apiKeyCount]
+
+    AdminUserDetail:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        name: { type: ["string", "null"] }
+        creditCents: { type: integer }
+        freeUntil: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        flags:
+          type: object
+          additionalProperties: { type: boolean }
+        counts:
+          type: object
+          properties:
+            extractions: { type: integer }
+            apiKeys: { type: integer }
+            spendCents: { type: integer }
+          required: [extractions, apiKeys, spendCents]
+      required: [id, creditCents, createdAt, flags, counts]
+
+    FeatureFlagDef:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        defaultEnabled: { type: boolean }
+      required: [name, description, defaultEnabled]
+
+    PromoCode:
+      type: object
+      properties:
+        code: { type: string }
+        description: { type: ["string", "null"] }
+        kind: { type: string, enum: [credit, free_days] }
+        value: { type: integer }
+        maxRedemptions: { type: ["integer", "null"] }
+        redemptionsCount: { type: integer }
+        expiresAt: { type: ["string", "null"], format: date-time }
+        active: { type: boolean }
+        createdBy: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [code, kind, value, redemptionsCount, active, createdAt]
+
+    PromoRedemptionResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+        kind: { type: string, enum: [credit, free_days] }
+        addedCents: { type: ["integer", "null"] }
+        freeUntil: { type: ["string", "null"], format: date-time }
+      required: [ok, kind]
+
+    AdminAuditEntry:
+      type: object
+      properties:
+        id: { type: string }
+        actorUserId: { type: string }
+        actorEmail: { type: ["string", "null"] }
+        action: { type: string }
+        targetType: { type: ["string", "null"] }
+        targetId: { type: ["string", "null"] }
+        payload:
+          type: ["object", "null"]
+          additionalProperties: true
+        createdAt: { type: string, format: date-time }
+      required: [id, actorUserId, action, createdAt]
+
+    DemoStoredResult:
+      type: object
+      properties:
+        id: { type: string }
+        filename: { type: string }
+        documentType: { type: ["string", "null"] }
+        pages: { type: integer }
+        latencyMs: { type: integer }
+        data:
+          type: ["object", "null"]
+          additionalProperties: true
+        schemaName: { type: string }
+        schemaValid: { type: ["boolean", "null"] }
+        validationErrors:
+          type: ["array", "null"]
+          items: { type: string }
+        createdAt:
+          type: integer
+          description: Unix epoch milliseconds when the demo was run.
+      required: [id, filename, pages, latencyMs, schemaName, createdAt]
