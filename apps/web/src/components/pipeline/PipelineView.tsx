@@ -14,7 +14,8 @@ type Step = {
   body: React.ReactNode;
 };
 
-const STEP_MS = 650;
+// Long enough to find the marked fields on a sample page.
+const STEP_MS = 1000;
 
 // Validation messages look like "/closingBalance must be number"; the path is
 // the first token. Splitting them lets the UI mark the field itself.
@@ -264,6 +265,7 @@ export function PipelineView({
   replayKey,
   reviewMessage,
   onFinished,
+  onStep,
 }: {
   attempts: PipelineAttempt[];
   outcome: PipelineOutcome;
@@ -273,6 +275,8 @@ export function PipelineView({
   reviewMessage?: React.ReactNode;
   // Called once the last step is on screen.
   onFinished?: () => void;
+  // Told how many steps are on screen.
+  onStep?: (shown: number) => void;
 }): React.JSX.Element {
   const reduce = useReducedMotion() ?? false;
   const steps = running ? [] : buildSteps(attempts, outcome, filename, reduce, reviewMessage);
@@ -298,6 +302,10 @@ export function PipelineView({
   useEffect(() => {
     if (!running && steps.length > 0 && shown >= steps.length) onFinished?.();
   }, [running, shown, steps.length, onFinished]);
+
+  useEffect(() => {
+    onStep?.(running ? 0 : shown);
+  }, [running, shown, onStep]);
 
   const labels = ["Read", "Check", "Retry", "Result"];
   const railNodes: { label: string; state: NodeState }[] = running

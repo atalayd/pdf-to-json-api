@@ -1,0 +1,79 @@
+{
+  "invoice": {},
+  "bank-statement": {
+    "/statementPeriod/end": {
+      "field": {
+        "left": 36.59,
+        "top": 15.56,
+        "width": 8.18,
+        "height": 1.73
+      },
+      "label": {
+        "left": 36.59,
+        "top": 17.8
+      }
+    },
+    "/closingBalance": {
+      "field": {
+        "left": 83.84,
+        "top": 14.56,
+        "width": 6.36,
+        "height": 1.74
+      },
+      "label": {
+        "right": 9.8,
+        "top": 16.8
+      }
+    },
+    "/transactions/2/date": {
+      "field": {
+        "left": 9.15,
+        "top": 31.98,
+        "width": 5.08,
+        "height": 1.73
+      },
+      "label": {
+        "left": 32.45,
+        "top": 31.98
+      }
+    }
+  },
+  "trade-confirmation": {
+    "/side": {
+      "field": {
+        "left": 22.88,
+        "top": 24.41,
+        "width": 5.72,
+        "height": 1.74
+      },
+      "label": {
+        "left": 29.9,
+        "top": 24.41
+      }
+    },
+    "/quantity": {
+      "field": {
+        "left": 22.88,
+        "top": 32.73,
+        "width": 4.09,
+        "height": 1.73
+      },
+      "label": {
+        "left": 28.27,
+        "top": 32.73
+      }
+    },
+    "/settlementDate": {
+      "field": {
+        "left": 22.88,
+        "top": 21.62,
+        "width": 12.85,
+        "height": 1.73
+      },
+      "label": {
+        "left": 37.03,
+        "top": 21.62
+      }
+    }
+  }
+}
