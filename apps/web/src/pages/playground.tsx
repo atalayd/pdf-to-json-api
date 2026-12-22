@@ -12,6 +12,7 @@ import {
 } from "@workspace/api-client-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PipelineView } from "@/components/pipeline/PipelineView";
+import { SamplePage } from "@/components/pipeline/SamplePage";
 import { outcomeOf } from "@/lib/outcome";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -394,6 +395,7 @@ export function Playground() {
   const [runCount, setRunCount] = useState(0);
   // The JSON waits until the pipeline has played its last step.
   const [pipelineDone, setPipelineDone] = useState(false);
+  const [pipelineStep, setPipelineStep] = useState(0);
   const handlePipelineFinished = useCallback(() => setPipelineDone(true), []);
   const outputRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
@@ -603,6 +605,7 @@ export function Playground() {
                   </div>
                 </div>
               ) : (
+                <>
                 <div className="border border-border rounded-lg p-4 flex items-center justify-between bg-muted/30">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-10 w-10 bg-primary/10 rounded flex items-center justify-center shrink-0">
@@ -617,6 +620,15 @@ export function Playground() {
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
+                {selectedSample && (
+                  <SamplePage
+                    sample={selectedSample}
+                    reading={extractMutation.isPending}
+                    attempts={extractMutation.data?.attempts ?? []}
+                    step={pipelineStep}
+                  />
+                )}
+                </>
               )}
             </CardContent>
           </Card>
@@ -771,6 +783,7 @@ export function Playground() {
                       filename={file?.name ?? "document.pdf"}
                       replayKey={runCount}
                       onFinished={handlePipelineFinished}
+                      onStep={setPipelineStep}
                     />
                   )}
                 </div>

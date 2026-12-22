@@ -75,6 +75,17 @@ describe("mock pipeline", () => {
     assert.deepEqual(out.validationErrors, ["/settlementDate must be string"]);
   });
 
+  it("the playground marks every field the first read gets wrong on the sample page", async () => {
+    const marks: Record<string, Record<string, unknown>> = JSON.parse(
+      readFileSync(fromRoot("apps", "web", "src", "components", "pipeline", "pages", "marks.json"), "utf8"),
+    );
+    for (const s of SAMPLES) {
+      const out = await extractFromPdf(sampleInput(s));
+      const wrong = out.attempts[0]?.validationErrors.map((message) => message.split(" ", 1)[0]) ?? [];
+      assert.deepEqual(Object.keys(marks[s.id] ?? {}).sort(), wrong.sort(), s.id);
+    }
+  });
+
   it("refuses files that are not one of the samples", async () => {
     await assert.rejects(
       extractFromPdf({ filename: "mine.pdf", fileBase64: Buffer.from("%PDF-1.4 hello").toString("base64") }),

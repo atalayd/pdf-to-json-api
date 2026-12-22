@@ -233,3 +233,94 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The sample page, cut below its last printed row. */
+.paper {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 612 / 424;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: #fff;
+}
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  background: linear-gradient(transparent, #fff);
+}
+
+/* A bar of light runs down the page while it is being read. */
+.paper::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(transparent 78%, hsl(var(--primary) / 0.28) 99%, hsl(var(--primary)) 99%);
+  opacity: 0;
+  transform: translateY(-100%);
+}
+.paper[data-reading]::before {
+  opacity: 1;
+  animation: paper-read 0.95s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes paper-read {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.paper-mark {
+  --tone: 347 77% 45%;
+  /* Same beat as the list of fields beside it. */
+  --beat: calc(0.1s + var(--i) * 0.12s);
+}
+.paper-mark[data-state="fixed"] {
+  --tone: 161 94% 25%;
+}
+.paper-mark[data-state="stuck"] {
+  --tone: 26 90% 34%;
+}
+.paper-field,
+.paper-value {
+  position: absolute;
+  animation: paper-mark 0.3s cubic-bezier(0.22, 1, 0.36, 1) var(--beat) backwards;
+}
+.paper-field {
+  margin: -1px -4px;
+  padding: 1px 4px;
+  box-sizing: content-box;
+  border-radius: 3px;
+  background: hsl(var(--tone) / 0.16);
+  box-shadow: 0 0 0 1.5px hsl(var(--tone));
+  transition: background-color 0.3s var(--beat), box-shadow 0.3s var(--beat);
+}
+.paper-value {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: hsl(var(--tone));
+  color: #fff;
+  /* Shrinks on a phone so that labels on neighbouring rows stay apart. */
+  font: 600 clamp(9px, 2.6cqw, 12px) / 1.4 var(--app-font-mono);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.paper-value[data-beside] {
+  margin: -3px 0 0 3px;
+}
+@keyframes paper-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper::before,
+  .paper-field,
+  .paper-value {
+    animation: none !important;
+    transition: none;
+  }
+}
