@@ -1,39 +1,55 @@
 # PDF to JSON API
 
-Send it a PDF and a JSON Schema and it returns JSON that has been checked against that schema. If the check fails, the model gets one more try with the exact errors sent back, and an answer that is still wrong waits in a review queue for a person to fix.
+Send it a PDF and a JSON Schema and it checks the model's answer against your rules. When the answer breaks them, the model gets the exact errors back for one more try, and if it still cannot get it right, a person can be asked to.
 
-![Landing page demo. The first read of a bank statement breaks three schema rules and the retry fixes all three.](docs/demo.png)
+![A bank statement being read: three fields break the schema, the errors go back to the model, and the second read fixes all three](docs/catch-and-fix.gif)
 
-## What you can do
+**[Open the playground in your browser](https://www.atalaydurdu.com/live/pdf-to-json-api#/playground)**. There is nothing to install, the documents are made up and a reload starts over.
 
-- Run three sample PDFs in the playground and watch each step: read, check, retry, then a result or a hand-off to review.
-- Call `POST /api/v1/extract` with an API key, a PDF and a schema (draft-07 or 2020-12).
-- Fix failed extractions in the review queue. A correction is saved only if it passes the schema.
-- Open any extraction and read its audit trail: both reads, the errors from each, who claimed it and what they changed.
-- Create API keys with per-minute limits and monthly caps, and use signed webhooks, bulk uploads and saved schemas.
+## Things to try
 
-## Run it locally
+Each of these takes under a minute.
+
+1. Click **Bank statement page** and keep an eye on the document while it runs.
+2. Click **Trade confirmation**, then open **Review Queue**, press **Claim** on the newest item and press **Approve** without changing anything.
+3. Type `"tomorrow"` as the `settlementDate` and approve again. Then use the date the note above the editor suggests.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A[PDF and schema] --> B[Model reads the PDF]
+  B --> C{Passes the schema?}
+  C -- yes --> D[JSON returned]
+  C -- no --> E[Retry with the errors]
+  E --> F{Passes now?}
+  F -- yes --> D
+  F -- "no, review on" --> G[Review queue]
+  F -- "no, review off" --> R[Returned, marked invalid]
+  G --> H[Person fixes and approves]
+  H --> D
+```
+
+The check is done by code (Ajv, with draft-07 and 2020-12 schemas), so the model is never asked to grade its own work. The playground always sends a second failure to the review queue. Over the API that is a setting on each key.
+
+The design decision I would defend is that an answer which still breaks the schema is never passed off as a good one. The API does return it, with a 200, so the caller keeps the data, but the response says `"schemaValid": false`, lists each error and carries an `X-Schema-Validation` header of `invalid`. With review turned on the header reads `queued_for_review`, and the result webhook waits for a reviewer to approve. A correction from a reviewer goes through the same check before it is saved.
+
+Every step is written to an audit trail that shows both reads, their errors, who claimed the item and what they changed. The app also has API keys with rate limits and monthly caps, signed webhooks, bulk upload and saved schemas.
+
+## Run it yourself
 
 You need Node 22 or newer and pnpm 10 (`corepack enable` installs pnpm).
 
 ```bash
+git clone https://github.com/atalayd/pdf-to-json-api.git
+cd pdf-to-json-api
 pnpm install
 pnpm start
 ```
 
-Open http://localhost:3400. With no keys set, the app runs in demo mode: a mock model, an embedded database in `.data/`, one local demo user, and billing off. A badge at the top of the app says so.
+Open http://localhost:3400. With no keys set it runs in demo mode: a mock model, an embedded database in `.data/`, one local demo user and billing off. The mock model has prepared answers for the three PDFs in `samples/` and cannot read any other file. The schema check, the retry, the review queue and the audit trail are the real code.
 
-The mock model only knows the three sample PDFs in `samples/`, and each one ends a different way:
-
-| Sample | What happens |
-|---|---|
-| `invoice.pdf` | Passes the schema on the first read. |
-| `bank-statement.pdf` | The first read returns the balance as text and two dates in the wrong format. The retry fixes all three. |
-| `trade-confirmation.pdf` | Settlement is printed as "T+1", so both reads leave `settlementDate` empty. It goes to the review queue. |
-
-In the app, open Playground and click each sample. Then open Review queue and claim the trade confirmation. Press Approve without changing anything and it is refused, because the JSON still breaks the schema. Set `"settlementDate": "2026-04-15"` and approve again. Then open Extractions and click the trade confirmation: its Pipeline tab replays each step, from the two failed reads to the reviewer's fix, beside the audit trail.
-
-To call the API, create a key on the API keys page, then run this from the repo folder:
+To call the API, create a key on the API keys page and run this from the repo folder:
 
 ```bash
 curl http://localhost:3400/api/v1/extract \
@@ -42,64 +58,17 @@ curl http://localhost:3400/api/v1/extract \
   -F "schema=<samples/bank-statement.schema.json"
 ```
 
-The response has the extracted data, `"schemaValid": true` and `"retryCount": 1`, plus an `X-Schema-Validation: valid` header.
-
-![Playground after the bank statement sample. Three fields fail on the first read and all three are fixed on the retry.](docs/playground.png)
-
-## How it works
-
-```mermaid
-flowchart LR
-  A[PDF and schema] --> B[Model reads the PDF]
-  B --> C{Passes the schema?}
-  C -- yes --> D[JSON returned]
-  C -- no --> E[Retry with the errors]
-  E --> F{Passes now?}
-  F -- yes --> D
-  F -- no --> G[Review queue]
-  G --> H[Person fixes and approves]
-  H --> D
-```
-
-Validation runs on Ajv with the 2020-12 dialect, and draft-07 schemas work too. A request without a schema skips the check. A plain field list such as `{"total": "number"}` is not checked either: the model gets it as a hint, and the response says `X-Schema-Validation: skipped`. Every step is written to an `extraction_events` table, and the audit trail and pipeline view both read from it.
-
-A result that still fails the schema after the retry is free, up to a daily limit described under Good to know. Nothing is billed while an item waits for review. Over the API, a key that sends its failures to review pays a premium when a reviewer approves one: five times what the model run cost, unless you change the multiplier on the key. Playground runs never pay it.
-
-![Review queue. Approve was refused because settlementDate is still null, and the audit trail on the left lists both reads.](docs/review-queue.png)
-
-The code is a pnpm workspace:
-
-- `apps/api-server` holds the Express 5 API, the extraction pipeline and the mock model.
-- `apps/web` is the React 19 and Vite app: landing page, playground, review queue and dashboard.
-- `lib/db` has the Drizzle schema and migrations. It runs on PGlite or Postgres.
-- `lib/api-spec` has the OpenAPI spec. `lib/api-client-react` and `lib/api-zod` are generated from it.
-- `samples` has the three made-up PDFs and their schemas.
-
-## Connect real services (optional)
-
-Copy `.env.example` to `.env` and fill in only the lines you need. A variable you leave empty keeps that part in demo mode.
-
-| Variable | What it turns on |
-|---|---|
-| `OPENAI_API_KEY` | A real model that reads any PDF. `OPENAI_MODEL` defaults to `gpt-5-mini`, and `OPENAI_BASE_URL` points it at any OpenAI-compatible endpoint. |
-| `DATABASE_URL` | Postgres in place of the embedded database. Migrations run at startup. |
-| `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Sign-in with Clerk in place of the local demo user. |
-| `STRIPE_SECRET_KEY` | Prepaid credit and checkout. Run `pnpm --filter @workspace/api-server run seed:stripe` once to create the credit packs. |
-| `ADMIN_EMAILS`, `REVIEWER_EMAIL_ALLOWLIST` | Who can open the admin page and the review queue once sign-in is on. |
-
-Restart `pnpm start` after you change `.env`. The web app reads `VITE_` variables when it is built, and `pnpm start` rebuilds it.
+The response has the extracted data, `"schemaValid": true` and `"retryCount": 1`.
 
 ## Good to know
 
-- `pnpm dev` runs the API on 3400 and Vite on 3401. The web app reloads as you edit. The API does not, so restart `pnpm dev` after changing server code.
-- The API listens on 127.0.0.1, so only this machine can reach it. Set `HOST=0.0.0.0` in `.env` to open it to other computers or to run it inside a container.
-- `pnpm test` runs 88 tests with no database and no keys. They cover the pipeline, the built-in schemas, a full review run against an in-memory database (premium billing included), the bulk upload runner, the webhook retry schedule and how each result is labelled.
-- In demo mode each passing run takes about a cent from a made-up $50 balance, so the usage and billing pages have numbers to show. No card is ever charged.
-- `pnpm run typecheck` and `pnpm run build` check and build every package.
-- Over the API, sending failures to review is a setting on each key (API keys, then Edit limits), since an approved review is billed at a premium. It is off for a new key, so a failure goes straight back to the caller with `"schemaValid": false` and the errors. On the Extractions page its Pipeline tab ends on Returned. The playground always sends failures to review.
-- Each API key gets 25 free schema failures a day (UTC). After that a failure is billed like a passing call, so a schema that can never pass does not turn into free extractions. Failures sent to the review queue are not billed at that point either way.
-- Delete `.data/` to start again with an empty database.
-- Keys start with `sk_test_` in demo mode and `sk_live_` once Clerk is on.
+- The check proves the shape of the data and cannot tell whether a value is true. A wrong amount that is still a number passes.
+- I have not tested a real OpenAI model, Postgres, Clerk, Stripe, webhook delivery to a receiver or the rate limit responses.
+- There is one retry.
+- A request with no schema is not checked. Neither is a plain field list, a schema that does not compile, one over 64 KB or one nested more than 12 levels deep. The response then says `X-Schema-Validation: skipped`, so look for it.
+- Without Clerk there is no sign-in. The API only listens on 127.0.0.1 unless you change `HOST`.
+
+Real services, environment variables, billing rules and the remaining notes are in [docs/setup.md](docs/setup.md).
 
 ## Licence
 
