@@ -2,7 +2,7 @@
 
 Send it a PDF and a JSON Schema and it checks the model's answer against your rules. When the answer breaks them, the model gets the exact errors back for one more try, and if it still cannot get it right, a person can be asked to.
 
-![A bank statement being read: three fields break the schema, the errors go back to the model, and the second read fixes all three](docs/catch-and-fix.gif)
+![A sample bank statement beside its pipeline steps: three fields are marked wrong on the page, the errors go back to the model, and the marks turn green with the corrected values](docs/catch-and-fix.gif)
 
 **[Open the playground in your browser](https://www.atalaydurdu.com/live/pdf-to-json-api#/playground)**. There is nothing to install, the documents are made up and a reload starts over.
 
@@ -10,9 +10,9 @@ Send it a PDF and a JSON Schema and it checks the model's answer against your ru
 
 Each of these takes under a minute.
 
-1. Click **Bank statement page** and keep an eye on the document while it runs.
+1. Click **Bank statement page** and keep an eye on the page under **Document** while it runs. The three fields the model got wrong are marked on it with what it returned, then corrected.
 2. Click **Trade confirmation**, then open **Review Queue**, press **Claim** on the newest item and press **Approve** without changing anything.
-3. Type `"tomorrow"` as the `settlementDate` and approve again. Then use the date the note above the editor suggests.
+3. Type `"tomorrow"` as the `settlementDate` and approve again. Then use `2026-04-15`, the business day after the trade.
 
 ## How it works
 

@@ -43,7 +43,7 @@ Validation runs on Ajv with the 2020-12 dialect, and draft-07 schemas work too. 
 
 ## Tests
 
-`pnpm test` runs 88 tests with no database and no keys. They cover the pipeline, the built-in schemas, a full review run against an in-memory database (premium billing included), the bulk upload runner, the webhook retry schedule and how each result is labelled. `pnpm run typecheck` and `pnpm run build` check and build every package.
+`pnpm test` runs 89 tests with no database and no keys. They cover the pipeline, the built-in schemas, a full review run against an in-memory database (premium billing included), the bulk upload runner, the webhook retry schedule and how each result is labelled. `pnpm run typecheck` and `pnpm run build` check and build every package.
 
 ## Layout
 
@@ -59,6 +59,6 @@ The code is a pnpm workspace.
 
 ![Landing page demo. The first read of a bank statement breaks three schema rules and the retry fixes all three.](demo.png)
 
-![Playground after the bank statement sample. Three fields fail on the first read and all three are fixed on the retry.](playground.png)
+![Playground after the bank statement sample. The corrected values are marked on the sample page, next to the steps and the JSON.](playground.png)
 
 ![Review queue. Approve was refused because settlementDate is still null, and the audit trail on the left lists both reads.](review-queue.png)
