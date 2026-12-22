@@ -629,7 +629,7 @@ export function Home() {
               className="mb-6 text-balance bg-gradient-to-b from-white via-white to-white/60 bg-clip-text text-[2.6rem] font-bold leading-[0.98] tracking-[-0.04em] text-transparent sm:text-[3.5rem] md:text-[4.75rem]"
             >
               PDFs to JSON.
-              <span className="block text-balance bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+              <span className="block text-balance pb-[0.1em] bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
                 Checked against your schema.
               </span>
             </motion.h1>
@@ -676,7 +676,7 @@ export function Home() {
       <section id="how" className="scroll-mt-20 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Reveal className="mx-auto mb-14 max-w-2xl text-center">
-            <h2 className="bg-gradient-to-b from-white to-white/70 bg-clip-text text-4xl font-bold tracking-[-0.03em] text-transparent md:text-5xl">
+            <h2 className="bg-gradient-to-b from-white to-white/70 bg-clip-text pb-[0.1em] text-4xl font-bold tracking-[-0.03em] text-transparent md:text-5xl">
               What happens to each PDF
             </h2>
             <p className="mt-4 text-zinc-400">
