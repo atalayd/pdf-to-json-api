@@ -17,17 +17,15 @@ Each of these takes under a minute.
 ## How it works
 
 ```mermaid
-flowchart TD
-  A[PDF and schema] --> B[Model reads the PDF]
-  B --> C{Passes the schema?}
-  C -- yes --> D[JSON returned]
+flowchart LR
+  A[PDF and schema] --> B[Model reads it]
+  B --> C{Passes?}
+  C -- yes --> D[JSON]
   C -- no --> E[Retry with the errors]
   E --> F{Passes now?}
   F -- yes --> D
-  F -- "no, review on" --> G[Review queue]
-  F -- "no, review off" --> R[Returned, marked invalid]
-  G --> H[Person fixes and approves]
-  H --> D
+  F -- no --> G[Person fixes it]
+  G --> D
 ```
 
 The check is done by code (Ajv, with draft-07 and 2020-12 schemas), so the model is never asked to grade its own work. The playground always sends a second failure to the review queue. Over the API that is a setting on each key.
