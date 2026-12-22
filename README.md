@@ -1,6 +1,6 @@
 # PDF to JSON API
 
-Send it a PDF and a JSON Schema and it checks the model's answer against your rules. When the answer breaks them, the model gets the exact errors back for one more try, and if it still cannot get it right, a person can be asked to.
+Send it a PDF and a JSON Schema and it checks the model's answer against your rules. When the answer breaks them, the model gets the exact errors back for one more try, and if it is still wrong after that, it can go to a person to fix.
 
 ![A sample bank statement beside its pipeline steps: three fields are marked wrong on the page, the errors go back to the model, and the marks turn green with the corrected values](docs/catch-and-fix.gif)
 
