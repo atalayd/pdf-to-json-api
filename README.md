@@ -2,7 +2,7 @@
 
 Send it a PDF and a JSON Schema and it checks the model's answer against your rules. When the answer breaks them, the model gets the exact errors back for one more try, and if it is still wrong after that, it can go to a person to fix.
 
-![A sample bank statement beside its pipeline steps: three fields are marked wrong on the page, the errors go back to the model, and the marks turn green with the corrected values](docs/catch-and-fix.gif)
+![A sample bank statement under its pipeline steps: three fields are marked wrong on the page, the errors go back to the model, and the marks turn green with the corrected values](docs/catch-and-fix.gif)
 
 **[Open the playground in your browser](https://www.atalaydurdu.com/live/pdf-to-json-api#/playground)**. There is nothing to install, the documents are made up and a reload starts over.
 
