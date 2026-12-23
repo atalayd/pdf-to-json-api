@@ -18,7 +18,7 @@ Each of these takes under a minute.
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 26, "nodeSpacing": 22, "minNodeWidth": 60, "wrappingWidth": 200}}}%%
-flowchart TB
+flowchart LR
   A["PDF and<br/>schema"] --> B["Model<br/>reads it"]
   B --> C["Schema<br/>check"]
   C -- passes --> D["JSON"]
@@ -27,6 +27,9 @@ flowchart TB
   F -- passes --> D
   F -- fails --> G["Person<br/>fixes it"]
   G --> D
+  D ~~~ r1[" "] ~~~ r2[" "]
+  classDef room fill:none,stroke:none
+  class r1,r2 room
 ```
 
 The check is done by code (Ajv, with draft-07 and 2020-12 schemas), so the model is never asked to grade its own work. The playground always sends a second failure to the review queue. Over the API that is a setting on each key.
