@@ -34,7 +34,7 @@ flowchart LR
 
 The check is done by code (Ajv, with draft-07 and 2020-12 schemas), so the model is never asked to grade its own work. The playground always sends a second failure to the review queue. Over the API that is a setting on each key.
 
-The design decision I would defend is that an answer which still breaks the schema is never passed off as a good one. The API does return it, with a 200, so the caller keeps the data, but the response says `"schemaValid": false`, lists each error and carries an `X-Schema-Validation` header of `invalid`. With review turned on the header reads `queued_for_review`, and the result webhook waits for a reviewer to approve. A correction from a reviewer goes through the same check before it is saved.
+An answer that breaks the schema is never passed off as good. The API does return it, with a 200, so the caller keeps the data, but the response says `"schemaValid": false`, lists each error and carries an `X-Schema-Validation` header of `invalid`. With review turned on the header reads `queued_for_review`, and the result webhook waits for a reviewer to approve. A correction from a reviewer goes through the same check before it is saved.
 
 Every step is written to an audit trail that shows both reads, their errors, who claimed the item and what they changed. The app also has API keys with rate limits and monthly caps, signed webhooks, bulk upload and saved schemas.
 
